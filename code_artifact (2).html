@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>讓海洋重拾湛藍 - 海洋廢棄物知識挑戰</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 動態氣泡上升動畫 */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(110vh) translateX(0) scale(1);
+        opacity: 0;
+      }
+      50% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-10vh) translateX(50px) scale(1.2);
+        opacity: 0;
+      }
+    }
+    .bubble {
+      position: absolute;
+      bottom: -20px;
+      background: rgba(34, 211, 238, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatUp 12s infinite linear;
+    }
+    /* 霓虹發光效果 */
+    .glow-cyan {
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.45);
+    }
+    .glow-green {
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.45);
+    }
+    .glow-red {
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
+    }
+    /* 底部波浪動畫 */
+    @keyframes waveMove {
+      0% { transform: translateX(0) translateZ(0) scaleY(1); }
+      50% { transform: translateX(-25%) translateZ(0) scaleY(0.8); }
+      100% { transform: translateX(-50%) translateZ(0) scaleY(1); }
+    }
+    .ocean-wave {
+      animation: waveMove 15s infinite linear;
+    }
+    
+    /* 後台自訂滾動條 */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(6, 182, 212, 0.4);
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(6, 182, 212, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-[#021024] via-[#052646] to-[#010c1e] text-slate-100 h-screen w-screen overflow-hidden select-none relative flex flex-col items-center justify-between p-4">
+
+  <!-- 漂浮氣泡背景 -->
+  <div id="bubbles-container" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+  <!-- 底部裝飾波浪 -->
+  <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none overflow-hidden z-0 opacity-20">
+    <svg class="ocean-wave absolute w-[200%] h-full bottom-0" viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,60 C150,90 350,30 500,60 C650,90 850,30 1000,60 C1150,90 1350,30 1500,60 L1500,120 L0,120 Z" fill="#06b6d4"></path>
+    </svg>
+  </div>
+
+  <!-- 右上角後台齒輪入口 -->
+  <button onclick="openAdminModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-cyan-950/60 border border-cyan-500/30 hover:bg-cyan-900/80 flex items-center justify-center text-cyan-400 hover:text-cyan-300 transition-all shadow-[0_0_15px_rgba(6,182,212,0.2)]" title="後台管理系統">
+    <i class="fa-solid fa-gear text-base animate-spin-[spin_3s_linear_infinite]"></i>
+  </button>
+
+  <!-- 頂部標題列 -->
+  <header class="w-full max-w-xl text-center z-10 py-2 shrink-0">
+    <div class="inline-flex items-center gap-2 bg-cyan-950/50 px-3.5 py-1.5 rounded-full border border-cyan-500/20 text-[10px] md:text-xs font-bold text-cyan-400 tracking-wider">
+      <i class="fa-solid fa-anchor animate-bounce"></i>
+      海廢教育高中篇：讓海洋重拾湛藍
+    </div>
+  </header>
+
+  <!-- 遊戲主體容器 -->
+  <main class="w-full max-w-xl flex-1 flex flex-col justify-center items-center z-10 min-h-0 py-2">
+    <div id="quiz-card" class="w-full bg-[#031d3a]/60 backdrop-blur-xl border border-cyan-500/20 rounded-3xl p-4 md:p-6 flex flex-col justify-between h-full max-h-[580px] shadow-[0_0_40px_rgba(2,16,36,0.8)] relative overflow-hidden">
+      
+      <!-- 內部裝飾光源 -->
+      <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyan-500/10 rounded-full filter blur-3xl pointer-events-none"></div>
+
+      <!-- 歡迎與登入輸入介面 -->
+      <div id="start-view" class="flex-1 flex flex-col justify-between items-center text-center py-4 space-y-4">
+        <div class="my-auto space-y-4 w-full">
+          <div class="w-20 h-20 bg-gradient-to-tr from-cyan-400 to-blue-600 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-cyan-500/20 relative">
+            <i class="fa-solid fa-fish-fins text-3xl text-white"></i>
+            <span class="absolute -top-1 -right-1 text-yellow-400 text-base animate-ping"><i class="fa-solid fa-star"></i></span>
+          </div>
+          <div class="space-y-1">
+            <h1 class="text-xl md:text-2xl font-black bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-200 bg-clip-text text-transparent">海洋重拾湛藍 挑戰賽</h1>
+            <p class="text-[11px] text-slate-400 max-w-md mx-auto">
+              本挑戰共有 <span class="text-cyan-400 font-bold">5 題</span> 精選選擇題，完全改編自海廢教育簡報。
+            </p>
+          </div>
+
+          <!-- 姓名/學號輸入區 -->
+          <div class="bg-slate-950/50 border border-cyan-500/20 rounded-2xl p-4 max-w-sm mx-auto space-y-2">
+            <label for="student-name" class="block text-xs font-bold text-cyan-300 tracking-wide text-left flex items-center gap-1.5">
+              <i class="fa-solid fa-user-graduate text-cyan-400"></i> 請輸入姓名或學號開始：
+            </label>
+            <input type="text" id="student-name" placeholder="例如：張小明 或 1120401" class="w-full bg-slate-900 border border-slate-700 hover:border-cyan-500/50 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 tracking-wide transition-all text-center font-bold">
+            <p id="name-warning" class="hidden text-[10px] text-red-400 text-left font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-circle-exclamation"></i> 請填寫有效的姓名/學號，方能記錄成績！
+            </p>
+          </div>
+        </div>
+
+        <button onclick="startQuiz()" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 rounded-2xl text-sm font-extrabold tracking-widest text-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-cyan-500/30 shrink-0">
+          開始航行 (Start Quiz)
+        </button>
+      </div>
+
+      <!-- 題目與作答介面 (預設隱藏) -->
+      <div id="question-view" class="hidden flex-1 flex flex-col justify-between h-full min-h-0">
+        
+        <!-- 頂部進度條 -->
+        <div class="space-y-3 shrink-0">
+          <div class="flex justify-between items-center text-xs text-cyan-300 font-bold">
+            <span class="bg-cyan-950/70 px-2.5 py-1 rounded-lg border border-cyan-500/20" id="question-number-badge">問題 1 / 5</span>
+            <button onclick="toggleHint()" class="flex items-center gap-1.5 text-yellow-400 hover:text-yellow-300 transition-colors">
+              <i class="fa-regular fa-lightbulb"></i>
+              <span>提示</span>
+            </button>
+          </div>
+
+          <!-- 可愛小魚進度條 -->
+          <div class="relative w-full h-2 bg-slate-950 rounded-full border border-slate-800">
+            <div id="progress-fill" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-500" style="width: 20%"></div>
+            <!-- 會游動的小魚指標 -->
+            <div id="progress-fish" class="absolute -top-2.5 transition-all duration-500 transform -translate-x-1/2" style="left: 20%">
+              <i class="fa-solid fa-fish text-cyan-300 text-sm filter drop-shadow"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 問題文字區域 -->
+        <div class="flex-1 flex flex-col justify-center py-3 min-h-0">
+          <p id="hint-text" class="hidden text-[11px] text-yellow-400/90 bg-yellow-950/40 border border-yellow-500/20 px-3 py-1.5 rounded-xl mb-2 text-center">
+            <!-- 提示訊息 -->
+          </p>
+          <h2 id="question-text" class="text-sm md:text-base font-bold leading-relaxed text-slate-100 line-clamp-4 text-center">
+            加載中...
+          </h2>
+        </div>
+
+        <!-- 選擇題選項 (4個) -->
+        <div id="options-container" class="grid grid-cols-1 gap-2.5 shrink-0">
+          <!-- 動態插入 -->
+        </div>
+
+        <!-- 答題解析回饋 (點選後呈現) -->
+        <div id="rationale-box" class="hidden mt-3 p-3 bg-slate-950/60 rounded-2xl border border-slate-800 text-xs shrink-0 max-h-[100px] overflow-y-auto custom-scrollbar">
+          <p id="rationale-text" class="text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 下一題按鈕 -->
+        <div class="mt-3 shrink-0">
+          <button id="next-btn" onclick="nextQuestion()" disabled class="w-full py-3 bg-cyan-950/40 border border-cyan-500/20 hover:bg-cyan-500/20 rounded-2xl text-xs font-bold text-cyan-300 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center justify-center gap-2">
+            <span>確認答案，下一題</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- 測驗結果與認證畫面 (預設隱藏) -->
+      <div id="result-view" class="hidden flex-1 flex flex-col justify-between items-center text-center py-2 h-full">
+        <div class="my-auto space-y-4">
+          <div id="badge-icon-container" class="w-20 h-20 rounded-full flex items-center justify-center mx-auto shadow-lg relative">
+            <i id="badge-icon" class="text-3xl text-white"></i>
+          </div>
+          
+          <div class="space-y-1">
+            <h3 id="result-badge-title" class="text-base font-black tracking-wider uppercase"></h3>
+            <p id="result-user-label" class="text-[11px] text-cyan-300 font-bold bg-cyan-950/80 px-3 py-1 rounded-full border border-cyan-500/20 inline-block"></p>
+          </div>
+
+          <div class="bg-slate-950/80 rounded-2xl p-4 border border-slate-800/80 inline-block min-w-[180px]">
+            <span class="text-xs text-slate-400 block mb-1">最終挑戰得分</span>
+            <span id="result-score" class="text-4xl font-black text-cyan-400 font-mono">0<span class="text-xs text-slate-500">分</span></span>
+            <div class="mt-2 text-[10px] text-cyan-300/80" id="result-summary-text"></div>
+          </div>
+          
+          <!-- 雲端同步狀態提示 -->
+          <p id="sync-status-text" class="text-[10px] text-cyan-400/80 animate-pulse flex items-center justify-center gap-1">
+            <i class="fa-solid fa-cloud-arrow-up"></i> 成績同步中...
+          </p>
+        </div>
+
+        <button onclick="restartQuiz()" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 rounded-2xl text-sm font-extrabold tracking-widest text-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-cyan-500/30 shrink-0">
+          <i class="fa-solid fa-rotate-left mr-1.5"></i> 再次潛入挑戰 (Restart)
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- 後台數據管理 Modal 視窗 -->
+  <div id="admin-modal" class="hidden fixed inset-0 bg-[#021024]/90 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+    <div class="bg-[#031d3a]/95 border-2 border-cyan-500/30 w-full max-w-2xl rounded-3xl p-5 md:p-6 shadow-[0_0_50px_rgba(6,182,212,0.3)] relative overflow-hidden flex flex-col h-[85vh] max-h-[580px]">
+      
+      <!-- 關閉按鈕 -->
+      <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors p-1">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+
+      <!-- 標題 -->
+      <div class="border-b border-cyan-500/20 pb-4 mb-4 shrink-0">
+        <h3 class="text-base md:text-lg font-black text-cyan-300 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-cyan-400"></i>
+          「讓海洋重拾湛藍」作答數據後台
+        </h3>
+        <p class="text-[10px] text-slate-400">即時檢視所有挑戰者的作答進度與測驗評分成績</p>
+      </div>
+
+      <!-- 密碼登入驗證介面 -->
+      <div id="admin-auth-panel" class="flex-1 flex flex-col justify-center items-center space-y-4 py-8">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-950/80 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <i class="fa-solid fa-lock text-lg"></i>
+        </div>
+        <div class="text-center space-y-1">
+          <h4 class="text-sm font-bold">管理者身分安全驗證</h4>
+          <p class="text-[10px] text-slate-400">請輸入後台專屬控制密碼（預設為 ocean2026）</p>
+        </div>
+        <div class="w-full max-w-xs space-y-2">
+          <input type="password" id="admin-password" placeholder="輸入後台密碼 (ocean2026)" class="w-full bg-slate-950 border border-slate-800 hover:border-cyan-500/30 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 rounded-xl px-3 py-2 text-xs text-slate-200 tracking-widest text-center font-mono">
+          <p id="auth-error-msg" class="hidden text-[10px] text-red-400 font-semibold text-center">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i>密碼不正確，請重新輸入！
+          </p>
+          <button onclick="verifyAdminPassword()" class="w-full py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 rounded-xl text-xs font-black tracking-widest text-white transition-all shadow-md">
+            登入驗證
+          </button>
+        </div>
+      </div>
+
+      <!-- 資料儀表板介面 (驗證後顯示) -->
+      <div id="admin-data-panel" class="hidden flex-1 flex flex-col min-h-0 space-y-3">
+        
+        <!-- 簡易圖表數據欄 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-950/60 border border-slate-900 rounded-2xl p-3 shrink-0 text-center sm:text-left">
+          <div class="space-y-0.5">
+            <span class="text-[10px] text-slate-500 block">總挑戰人次</span>
+            <span id="stat-total-players" class="text-lg font-black text-cyan-400 font-mono">0 <span class="text-[11px] text-slate-400">人</span></span>
+          </div>
+          <div class="space-y-0.5 border-t sm:border-t-0 sm:border-x border-slate-900 py-1.5 sm:py-0 sm:px-3">
+            <span class="text-[10px] text-slate-500 block">全班平均分</span>
+            <span id="stat-avg-score" class="text-lg font-black text-teal-400 font-mono">0.0 <span class="text-[11px] text-slate-400">分</span></span>
+          </div>
+          <div class="space-y-0.5">
+            <span class="text-[10px] text-slate-500 block">滿分 (100) 人數</span>
+            <span id="stat-perfect-players" class="text-lg font-black text-yellow-400 font-mono">0 <span class="text-[11px] text-slate-400">人</span></span>
+          </div>
+        </div>
+
+        <!-- 搜尋與資料操作工具列 -->
+        <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+          <div class="flex-1 relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" id="admin-search" oninput="filterAdminResults()" placeholder="搜尋姓名或學號..." class="w-full bg-slate-950 border border-slate-900 rounded-xl py-2 pl-9 pr-3 text-xs focus:outline-none focus:border-cyan-500 transition-colors">
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="fetchCloudResults()" class="px-3 py-2 bg-cyan-950/60 border border-cyan-500/20 hover:bg-cyan-900 rounded-xl text-xs font-semibold text-cyan-400 transition-colors flex items-center gap-1.5" title="重載最新數據">
+              <i class="fa-solid fa-arrows-rotate"></i> <span>刷新</span>
+            </button>
+            <button onclick="exportResultsCSV()" class="px-3 py-2 bg-teal-950/60 border border-teal-500/20 hover:bg-teal-900 rounded-xl text-xs font-semibold text-teal-400 transition-colors flex items-center gap-1.5" title="匯出 CSV 檔">
+              <i class="fa-solid fa-file-csv"></i> <span>匯出 CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 資料表格區 -->
+        <div class="flex-1 overflow-y-auto border border-slate-900 rounded-2xl bg-slate-950/30 custom-scrollbar min-h-0">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-950/80 text-[10px] font-black tracking-wider uppercase text-slate-400 border-b border-slate-900 sticky top-0 z-10">
+              <tr>
+                <th class="p-3">姓名 / 學號</th>
+                <th class="p-3 text-center">測驗分數</th>
+                <th class="p-3 text-right">完成時間</th>
+              </tr>
+            </thead>
+            <tbody id="admin-results-table" class="divide-y divide-slate-900/50 text-xs text-slate-300">
+              <!-- 動態渲染 -->
+            </tbody>
+          </table>
+          <div id="table-empty-view" class="hidden text-center text-slate-500 py-12 text-xs italic">
+            <i class="fa-regular fa-folder-open text-2xl block mb-2 text-slate-600"></i>
+            目前尚無挑戰紀錄。
+          </div>
+        </div>
+
+        <!-- 雲端連線狀態說明 -->
+        <div class="flex justify-between items-center pt-2 border-t border-cyan-500/10 text-[9px] text-slate-500 font-semibold shrink-0">
+          <span id="db-connection-status"><i class="fa-solid fa-circle text-emerald-500 animate-pulse mr-1"></i>雲端資料庫連線中...</span>
+          <span>管理者專區 &copy; 2026</span>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 頁尾 -->
+  <footer class="w-full text-center z-10 py-1 shrink-0">
+    <p class="text-[10px] text-slate-500 font-medium">
+      海洋環境教育課堂專用測驗 &copy; 2026. 讓海洋重拾湛藍
+    </p>
+  </footer>
+
+  <!-- Firebase JavaScript 資源 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 🛠️【管理者部署設定】：請在此處填入您自己的 Firebase Web 專案設定！
+    // 
+    // 您只需要：
+    // 1. 至 Firebase Console (https://console.firebase.google.com/) 建立專案
+    // 2. 建立一個「Web 網頁應用程式」，並將獲取的 config 物件貼在下方。
+    // 3. 在專案中啟用「Firestore Database」以及「Authentication」的「匿名登入 (Anonymous)」
+    // =========================================================================
+    const myFirebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // 此名稱會作為您資料庫主要集合名稱
+    const appId = "ocean-debris-highschool";
+    
+    // 環境設定安全檢測與初始化
+    let dbReady = false;
+    let app, db, auth;
+    let fallbackDatabase = []; // 本地暫存記憶體 (當尚未設定 Firebase 時備用，防當機)
+
+    // 自動判斷：如果使用者尚未設定 myFirebaseConfig，則嘗試偵測本機環境，或切換為模擬模式
+    const hasUserConfig = myFirebaseConfig.apiKey && myFirebaseConfig.apiKey !== "YOUR_API_KEY";
+
+    try {
+      if (hasUserConfig) {
+        // 使用您在 GitHub 上部署的自訂設定
+        app = initializeApp(myFirebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        dbReady = true;
+        console.log("成功連結自訂 Firebase 資料庫。");
+      } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        // 沙盒平台自動偵測 (本地測試用)
+        const firebaseConfig = JSON.parse(__firebase_config);
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        dbReady = true;
+      } else {
+        console.warn("尚未偵測到 Firebase 資料庫金鑰。網頁目前以「本地模擬模式」運作（暫存於瀏覽器內）。");
+        dbReady = false;
+      }
+    } catch (err) {
+      console.error("Firebase 初始化錯誤:", err);
+      dbReady = false;
+    }
+
+    // 匿名安全登入
+    async function executeAuthentication() {
+      if (!dbReady) return null;
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          return cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          return cred.user;
+        }
+      } catch (err) {
+        console.error("匿名認證失敗:", err);
+        return null;
+      }
+    }
+
+    // ==========================================
+    // 測試用：本地備份數據生成
+    // ==========================================
+    function initializeMockData() {
+      fallbackDatabase = [
+        { name: "王大同", score: 80, timestamp: new Date(Date.now() - 3600000 * 3).toISOString() },
+        { name: "林庭瑄 (學號 112001)", score: 100, timestamp: new Date(Date.now() - 3600000 * 2).toISOString() },
+        { name: "1120409 陳建志", score: 60, timestamp: new Date(Date.now() - 3600000 * 1).toISOString() },
+        { name: "張育華", score: 40, timestamp: new Date(Date.now() - 600000).toISOString() }
+      ];
+    }
+    initializeMockData();
+
+    // ==========================================
+    // 雲端 / 本地資料庫寫入操作
+    // ==========================================
+    async function uploadScoreToDatabase(name, scoreValue) {
+      const timestamp = new Date().toISOString();
+      
+      if (!dbReady) {
+        // 當沒有啟用資料庫時，自動寫入本地快取，確保前端畫面一切運作流暢
+        fallbackDatabase.push({ name, score: scoreValue, timestamp });
+        return true;
+      }
+
+      try {
+        const user = auth.currentUser || await executeAuthentication();
+        if (!user) throw new Error("無效的登入工作階段");
+
+        // 寫入路徑架構：/artifacts/{appId}/public/data/quiz_results
+        const collectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'quiz_results');
+        await addDoc(collectionRef, {
+          name: name,
+          score: scoreValue,
+          timestamp: timestamp,
+          userId: user.uid
+        });
+        return true;
+      } catch (err) {
+        console.error("雲端存檔失敗，自動備份至本地記憶體中...", err);
+        fallbackDatabase.push({ name, score: scoreValue, timestamp });
+        return false;
+      }
+    }
+
+    // 取得資料庫成績列表
+    async function retrieveScoreboardData() {
+      if (!dbReady) {
+        return [...fallbackDatabase];
+      }
+
+      try {
+        const user = auth.currentUser || await executeAuthentication();
+        if (!user) return [...fallbackDatabase];
+
+        const collectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'quiz_results');
+        const querySnapshot = await getDocs(collectionRef);
+        const records = [];
+        querySnapshot.forEach((docSnap) => {
+          records.push(docSnap.data());
+        });
+
+        return records;
+      } catch (err) {
+        console.error("無法自雲端獲取數據，改回調用本地模擬資料庫:", err);
+        return [...fallbackDatabase];
+      }
+    }
+
+    // 提供全域接口給遊戲腳本呼叫
+    window.dbAction = {
+      uploadScoreToDatabase,
+      retrieveScoreboardData,
+      isCloudActive: () => dbReady
+    };
+  </script>
+
+  <script>
+    // ==========================================
+    // 網頁音效引擎 (Web Audio API Synthesizer)
+    // ==========================================
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    // 啵啵泡泡音效
+    function playBubbleSound() {
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.15);
+
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.16);
+      } catch (e) {
+        console.warn('音效播放受阻限', e);
+      }
+    }
+
+    // 答對凱旋曲音效
+    function playFanfare() {
+      initAudio();
+      try {
+        const playNote = (freq, delay, duration, volume = 0.08) => {
+          setTimeout(() => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+          }, delay * 1000);
+        };
+
+        playNote(392.00, 0.0, 0.2);  // G4
+        playNote(523.25, 0.15, 0.2); // C5
+        playNote(659.25, 0.3, 0.2);  // E5
+        playNote(783.99, 0.45, 0.4, 0.1); // G5
+      } catch (e) {
+        console.warn('音效播放失敗', e);
+      }
+    }
+
+    // ==========================================
+    // 精準簡報題目資料庫
+    // ==========================================
+    const quizData = [
+      {
+        questionNumber: 1,
+        question: "根據 2024 年國際淨灘行動（ICC）全球海岸垃圾清除成果統計，清除垃圾的件數排行中，前三名不包含下列哪一項物資？",
+        hint: "請參考 Slide 6。前三名多數以塑膠與特定生活用品包裝為主，且第一名為包裝袋、第三名為菸蒂。",
+        answerOptions: [
+          { text: "食物包裝袋", isCorrect: false, rationale: "這是件數排行的第一名，共計超過 144 萬件。" },
+          { text: "塑膠飲料瓶", isCorrect: false, rationale: "這是件數排行的第二名，共計約 128 萬件。" },
+          { text: "塑膠製吸管", isCorrect: true, rationale: "全球海岸垃圾前三名分別是食物包裝袋、塑膠飲料瓶、菸蒂。塑膠吸管並未列入前三名。" },
+          { text: "香菸之菸蒂", isCorrect: false, rationale: "這是件數排行的第三名，共計約 122 萬件。" }
+        ],
+        tags: ["海廢分布", "ICC統計"]
+      },
+      {
+        questionNumber: 2,
+        question: "關於太平洋上被稱為「塑膠濃湯」的太平洋垃圾帶（GPGP），下列敘述何者與簡報提及之數據與特徵相符？",
+        hint: "請參考 Slide 7。這個垃圾帶分為東西兩區，包含約 80,000 噸的漂浮塑膠，它的面積大小可與多個台灣做比對。",
+        answerOptions: [
+          { text: "分布全無特定分區", isCorrect: false, rationale: "太平洋垃圾帶受洋流影響，主要分為東部與西部兩大區塊。" },
+          { text: "面積相當於 44 個台灣", isCorrect: true, rationale: "垃圾帶面積高達 160 萬平方公里，約等於 44 個台灣大小，組成以海洋垃圾及廢置漁網為主。" },
+          { text: "主要成分以玻璃瓶為主", isCorrect: false, rationale: "組成結構絕大多數以海洋垃圾及廢棄漁網等高耐用性的塑膠為主。" },
+          { text: "均由深海沉降物質組成", isCorrect: false, rationale: "此垃圾帶主要由在海面及上層海域漂浮的 buoyant plastic（漂浮塑膠）累積而成。" }
+        ],
+        tags: ["太平洋垃圾帶", "洋流"]
+      },
+      {
+        questionNumber: 3,
+        question: "比較桃園市與宜蘭縣的海岸廢棄物特徵，宜蘭縣海岸所清除的海廢中，比例最高的特定垃圾類型為何？",
+        hint: "請參考 Slide 11。桃園市高達 83% 為不可回收垃圾；而宜蘭縣具有盛行的定置漁網與傳統漁業，帶來高比例的特定海廢。",
+        answerOptions: [
+          { text: "玻璃瓶罐", isCorrect: false, rationale: "玻璃瓶在宜蘭縣海廢中僅佔 5.22%，並非比例最高的垃圾類型。" },
+          { text: "廢棄漁網漁具", isCorrect: true, rationale: "宜蘭縣因漁業活動發達，海廢中廢棄漁網與漁具比例高達 48.05%，對生態造成巨大威脅。" },
+          { text: "保麗龍材料", isCorrect: false, rationale: "保麗龍在宜蘭海廢中僅佔 0.74%，比例遠低於廢棄漁具。" },
+          { text: "寶特瓶製品", isCorrect: false, rationale: "寶特瓶在宜蘭海廢中僅佔 3.75%，遠小於廢棄漁網漁具的比例。" }
+        ],
+        tags: ["台灣海廢特徵", "生態影響"]
+      },
+      {
+        questionNumber: 4,
+        question: "為了防範流失網具造成海洋生物如革龜窒息的「幽靈漁業」惡性循環，台灣規定漁民出港攜帶刺網時必須確實標示。若未依「刺網實名制」標示，漁民最高將面臨多少罰鍰？",
+        hint: "請參考 Slide 19。這是漁業署為了防止刺網因海流、礁石勾纏遺失後，在海中持續進行「無人捕殺」而做出的強制性行政處罰罰額。",
+        answerOptions: [
+          { text: "新台幣一萬元", isCorrect: false, rationale: "此金額低於法律規定，不足以對重大影響生態的幽靈漁網行為起到嚇阻效果。" },
+          { text: "新台幣三萬元", isCorrect: true, rationale: "自 110 年 7 月 1 日起，攜帶刺網漁具出港若未依規定寫上 CT 船隻編號標示者，最高處新台幣三萬元罰鍰。" },
+          { text: "新台幣五萬元", isCorrect: false, rationale: "雖然此罰則具有強制性，但法定標準起罰與警告標準是設定在三萬元整。" },
+          { text: "新台幣十萬元", isCorrect: false, rationale: "此額度一般適用於更重大的違法捕魚或無照作業，刺網實名制標示違規處罰為三萬元。" }
+        ],
+        tags: ["刺網實名制", "海洋政策"]
+      },
+      {
+        questionNumber: 5,
+        question: "根據黑潮文教基金會對「國家級塑膠微粒監測防線」的監測，有關台灣周邊海域塑膠微粒的科學規律，下列何者正確？",
+        hint: "請參考 Slide 21。請留意哪一個海域的微粒居全台之冠，並注意夏季與黑潮形成的渦流如何影響漂流物停留。",
+        answerOptions: [
+          { text: "西南海域微粒全台最高", isCorrect: false, rationale: "科學監測顯示，「東北海域」的塑膠微粒數量高居全台之冠，而非西南海域。" },
+          { text: "冬季全台污染顯著高企", isCorrect: false, rationale: "全台兩大海域的監測資料皆顯示，塑膠微粒污染以「夏季」最為顯著。" },
+          { text: "夏季東北角受黑潮渦流影響", isCorrect: true, rationale: "夏季受黑潮影響，台灣東北海域會形成渦流牽引，使西部沿海與宜蘭海面的漂流物在此集中停留。" },
+          { text: "漂流物裝備洋流絕不跨越海域移動", isCorrect: false, rationale: "漂流模擬顯示，西南海域的漂流物約只需花費「三週時間」即可隨洋流抵達基隆東北角一帶。" }
+        ],
+        tags: ["塑膠微粒", "科學監測"]
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let answerConfirmed = false;
+    let studentName = '';
+
+    // ==========================================
+    // 初始化動態氣泡
+    // ==========================================
+    function createBubbles() {
+      const container = document.getElementById('bubbles-container');
+      const bubbleCount = 15;
+      
+      for (let i = 0; i < bubbleCount; i++) {
+        const bubble = document.createElement('div');
+        bubble.classList.add('bubble');
+        
+        const size = Math.random() * 18 + 6;
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${Math.random() * 100}vw`;
+        
+        bubble.style.animationDuration = `${Math.random() * 8 + 6}s`;
+        bubble.style.animationDelay = `${Math.random() * 5}s`;
+        
+        container.appendChild(bubble);
+      }
+    }
+
+    // ==========================================
+    // 遊戲流程式控制制
+    // ==========================================
+    function startQuiz() {
+      playBubbleSound();
+      
+      const nameInput = document.getElementById('student-name');
+      const nameWarning = document.getElementById('name-warning');
+      const enteredValue = nameInput.value.trim();
+
+      if (enteredValue.length < 2) {
+        nameWarning.classList.remove('hidden');
+        nameInput.focus();
+        nameInput.classList.add('border-red-500', 'ring-2', 'ring-red-500/20');
+        return;
+      }
+
+      nameWarning.classList.add('hidden');
+      nameInput.classList.remove('border-red-500', 'ring-2', 'ring-red-500/20');
+      studentName = enteredValue;
+
+      document.getElementById('start-view').classList.add('hidden');
+      document.getElementById('question-view').classList.remove('hidden');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizData[currentQuestionIndex];
+      selectedOptionIndex = null;
+      answerConfirmed = false;
+
+      document.getElementById('question-number-badge').innerText = `問題 ${currentQuestionIndex + 1} / 5`;
+      document.getElementById('question-text').innerText = q.question;
+      
+      const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+      document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+      document.getElementById('progress-fish').style.left = `${progressPercent}%`;
+
+      document.getElementById('hint-text').classList.add('hidden');
+      document.getElementById('rationale-box').classList.add('hidden');
+      document.getElementById('next-btn').disabled = true;
+      document.getElementById('next-btn').innerHTML = `<span>確認答案</span> <i class="fa-solid fa-arrow-right"></i>`;
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      q.answerOptions.forEach((option, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full p-3 bg-slate-900/50 hover:bg-cyan-950/30 border border-slate-800 rounded-xl text-left text-xs text-slate-300 font-medium transition-all duration-200 flex items-center justify-between";
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-slate-950 flex items-center justify-center font-bold text-slate-500 border border-slate-800 shrink-0 select-none">${String.fromCharCode(65 + idx)}</span>
+            <span class="leading-relaxed option-text">${option.text}</span>
+          </div>
+          <div class="status-indicator shrink-0"></div>
+        `;
+        btn.onclick = () => selectOption(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function toggleHint() {
+      playBubbleSound();
+      const hintBox = document.getElementById('hint-text');
+      const currentHint = quizData[currentQuestionIndex].hint;
+      
+      if (hintBox.classList.contains('hidden')) {
+        hintBox.innerText = currentHint;
+        hintBox.classList.remove('hidden');
+      } else {
+        hintBox.classList.add('hidden');
+      }
+    }
+
+    function selectOption(index) {
+      if (answerConfirmed) return;
+
+      playBubbleSound();
+      selectedOptionIndex = index;
+      
+      const container = document.getElementById('options-container');
+      const buttons = container.getElementsByTagName('button');
+      
+      for (let i = 0; i < buttons.length; i++) {
+        if (i === index) {
+          buttons[i].className = "w-full p-3 bg-cyan-950/40 border border-cyan-500 rounded-xl text-left text-xs text-slate-200 font-semibold transition-all duration-200 flex items-center justify-between glow-cyan";
+          buttons[i].querySelector('.bg-slate-950, .bg-cyan-500').className = "w-6 h-6 rounded-lg bg-cyan-500 flex items-center justify-center font-bold text-white border border-cyan-400 shrink-0 select-none";
+        } else {
+          buttons[i].className = "w-full p-3 bg-slate-900/50 hover:bg-cyan-950/30 border border-slate-800 rounded-xl text-left text-xs text-slate-300 font-medium transition-all duration-200 flex items-center justify-between";
+          const box = buttons[i].querySelector('.bg-cyan-500') || buttons[i].querySelector('.bg-slate-950');
+          box.className = "w-6 h-6 rounded-lg bg-slate-950 flex items-center justify-center font-bold text-slate-500 border border-slate-800 shrink-0 select-none";
+        }
+      }
+
+      document.getElementById('next-btn').disabled = false;
+    }
+
+    function nextQuestion() {
+      if (!answerConfirmed) {
+        confirmAnswer();
+      } else {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function confirmAnswer() {
+      answerConfirmed = true;
+      const q = quizData[currentQuestionIndex];
+      const selectedOption = q.answerOptions[selectedOptionIndex];
+      const isCorrect = selectedOption.isCorrect;
+
+      if (isCorrect) {
+        score += 20;
+        playBubbleSound();
+      }
+
+      const container = document.getElementById('options-container');
+      const buttons = container.getElementsByTagName('button');
+
+      q.answerOptions.forEach((option, idx) => {
+        const btn = buttons[idx];
+        const letterBox = btn.querySelector('.bg-cyan-500') || btn.querySelector('.bg-slate-950');
+        const indicator = btn.querySelector('.status-indicator');
+
+        btn.onclick = null;
+        btn.style.cursor = 'default';
+
+        if (option.isCorrect) {
+          btn.className = "w-full p-3 bg-green-950/30 border border-green-500/50 rounded-xl text-left text-xs text-green-300 font-semibold transition-all flex items-center justify-between glow-green";
+          letterBox.className = "w-6 h-6 rounded-lg bg-green-600 flex items-center justify-center font-bold text-white border border-green-400 shrink-0 select-none";
+          indicator.innerHTML = `<i class="fa-solid fa-circle-check text-green-400 text-sm"></i>`;
+        } else if (idx === selectedOptionIndex && !isCorrect) {
+          btn.className = "w-full p-3 bg-red-950/30 border border-red-500/50 rounded-xl text-left text-xs text-red-300 font-semibold transition-all flex items-center justify-between glow-red";
+          letterBox.className = "w-6 h-6 rounded-lg bg-red-600 flex items-center justify-center font-bold text-white border border-red-400 shrink-0 select-none";
+          indicator.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400 text-sm"></i>`;
+        } else {
+          btn.className = "w-full p-3 bg-slate-950/20 border border-slate-900 rounded-xl text-left text-xs text-slate-500 transition-all flex items-center justify-between opacity-50";
+        }
+      });
+
+      const rationaleBox = document.getElementById('rationale-box');
+      const rationaleText = document.getElementById('rationale-text');
+      rationaleText.innerHTML = `<strong>解析回饋：</strong>${selectedOption.rationale}`;
+      rationaleBox.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('next-btn');
+      if (currentQuestionIndex + 1 < quizData.length) {
+        nextBtn.innerHTML = `<span>下一題</span> <i class="fa-solid fa-arrow-right"></i>`;
+      } else {
+        nextBtn.innerHTML = `<span>完成測驗，看結果</span> <i class="fa-solid fa-square-poll-vertical"></i>`;
+      }
+    }
+
+    // ==========================================
+    // 計算結果與成績同步
+    // ==========================================
+    async function showResults() {
+      playFanfare();
+      document.getElementById('question-view').classList.add('hidden');
+      document.getElementById('result-view').classList.remove('hidden');
+
+      document.getElementById('result-user-label').innerHTML = `<i class="fa-solid fa-circle-user mr-1"></i> ${studentName}`;
+
+      const syncStatus = document.getElementById('sync-status-text');
+      syncStatus.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-1"></i> 成績同步中...`;
+      
+      const success = await window.dbAction.uploadScoreToDatabase(studentName, score);
+      
+      if (success) {
+        if (window.dbAction.isCloudActive()) {
+          syncStatus.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i> 成績已同步至專屬雲端後台`;
+          syncStatus.className = "text-[10px] text-emerald-400 font-bold flex items-center justify-center gap-1";
+        } else {
+          syncStatus.innerHTML = `<i class="fa-solid fa-hard-drive text-amber-400 mr-1"></i> 雲端未啟用：已儲存於瀏覽器暫存區`;
+          syncStatus.className = "text-[10px] text-amber-400 font-bold flex items-center justify-center gap-1";
+        }
+      }
+
+      let currentDisplayScore = 0;
+      const scoreElement = document.getElementById('result-score');
+      const scoreTimer = setInterval(() => {
+        if (currentDisplayScore < score) {
+          currentDisplayScore += 5;
+          scoreElement.innerHTML = `${currentDisplayScore}<span class="text-xs text-slate-500">分</span>`;
+        } else {
+          clearInterval(scoreTimer);
+          scoreElement.innerHTML = `${score}<span class="text-xs text-slate-500">分</span>`;
+        }
+      }, 50);
+
+      const badgeIcon = document.getElementById('badge-icon');
+      const badgeIconContainer = document.getElementById('badge-icon-container');
+      const titleElement = document.getElementById('result-badge-title');
+      const descElement = document.getElementById('result-summary-text');
+
+      if (score === 100) {
+        badgeIconContainer.className = "w-20 h-20 bg-gradient-to-tr from-cyan-400 to-teal-500 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-teal-500/20 relative animate-bounce";
+        badgeIcon.className = "fa-solid fa-circle-radiation text-3xl text-white";
+        titleElement.className = "text-base font-black tracking-wider uppercase bg-gradient-to-r from-teal-400 to-cyan-300 bg-clip-text text-transparent";
+        titleElement.innerText = "湛藍海洋領航員 🏆";
+        descElement.innerText = "完美通關！你對全球海岸海廢監測、科學洋流分布與法規政策理解完美無瑕。";
+      } else if (score >= 60) {
+        badgeIconContainer.className = "w-20 h-20 bg-gradient-to-tr from-blue-500 to-indigo-500 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-blue-500/20 relative";
+        badgeIcon.className = "fa-solid fa-shield-halved text-3xl text-white";
+        titleElement.className = "text-base font-black tracking-wider uppercase text-blue-300";
+        titleElement.innerText = "珊瑚礁守護者 🛡️";
+        descElement.innerText = "表現出色！你掌握了多數關鍵的海水廢棄物治理策略與科學流向知識。";
+      } else {
+        badgeIconContainer.className = "w-20 h-20 bg-gradient-to-tr from-slate-600 to-slate-800 rounded-full flex items-center justify-center mx-auto shadow-lg relative";
+        badgeIcon.className = "fa-solid fa-bucket text-3xl text-white";
+        titleElement.className = "text-base font-black tracking-wider uppercase text-slate-400";
+        titleElement.innerText = "自主淨灘新兵 🪣";
+        descElement.innerText = "再接再厲！若重新溫習簡報中的大溪漁港海廢站、實名制等政策，一定能重返湛藍！";
+      }
+    }
+
+    function restartQuiz() {
+      score = 0;
+      currentQuestionIndex = 0;
+      selectedOptionIndex = null;
+      answerConfirmed = false;
+
+      document.getElementById('result-view').classList.add('hidden');
+      document.getElementById('question-view').classList.remove('hidden');
+      
+      loadQuestion();
+    }
+
+    // ==========================================
+    // 管理者後台控制邏輯
+    // ==========================================
+    let allRecordsCache = [];
+
+    function openAdminModal() {
+      playBubbleSound();
+      document.getElementById('admin-modal').classList.remove('hidden');
+      
+      const pwdInput = document.getElementById('admin-password');
+      if (document.getElementById('admin-auth-panel').style.display !== 'none') {
+        pwdInput.focus();
+      }
+    }
+
+    function closeAdminModal() {
+      playBubbleSound();
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    function verifyAdminPassword() {
+      const password = document.getElementById('admin-password').value;
+      const errorMsg = document.getElementById('auth-error-msg');
+      
+      // 安全密碼：您可以隨時更改此處的驗證字串
+      if (password === 'ocean2026') {
+        playBubbleSound();
+        errorMsg.classList.add('hidden');
+        document.getElementById('admin-auth-panel').classList.add('hidden');
+        document.getElementById('admin-data-panel').classList.remove('hidden');
+        fetchCloudResults();
+      } else {
+        errorMsg.classList.remove('hidden');
+        document.getElementById('admin-password').select();
+      }
+    }
+
+    async function fetchCloudResults() {
+      const tableBody = document.getElementById('admin-results-table');
+      const emptyView = document.getElementById('table-empty-view');
+      const statusText = document.getElementById('db-connection-status');
+      
+      tableBody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-slate-400"><i class="fa-solid fa-spinner animate-spin mr-1"></i> 連線資料庫取得最新紀錄中...</td></tr>`;
+      
+      if (window.dbAction.isCloudActive()) {
+        statusText.innerHTML = `<i class="fa-solid fa-circle text-emerald-500 animate-pulse mr-1"></i> 雲端資料庫 (Firestore 正常連線)`;
+      } else {
+        statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i> 備用模擬模式 (請至網頁最下方代碼配置您的 Firebase 帳密)`;
+      }
+
+      const rawRecords = await window.dbAction.retrieveScoreboardData();
+      
+      // 依時間從新到舊排序
+      allRecordsCache = rawRecords.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+      renderResultsList(allRecordsCache);
+    }
+
+    function renderResultsList(list) {
+      const tableBody = document.getElementById('admin-results-table');
+      const emptyView = document.getElementById('table-empty-view');
+      
+      tableBody.innerHTML = '';
+
+      if (list.length === 0) {
+        emptyView.classList.remove('hidden');
+        return;
+      }
+      emptyView.classList.add('hidden');
+
+      let totalScoreSum = 0;
+      let perfectCount = 0;
+
+      list.forEach((record) => {
+        totalScoreSum += record.score;
+        if (record.score === 100) perfectCount++;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-900/30 transition-colors";
+        
+        const quizDate = new Date(record.timestamp);
+        const dateStr = quizDate.toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit' }) + ' ' + 
+                        quizDate.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+        const scoreBadgeColor = record.score === 100 ? 'text-yellow-400 font-extrabold' : record.score >= 60 ? 'text-cyan-400' : 'text-slate-500';
+
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-slate-100 flex items-center gap-2 max-w-[150px] truncate" title="${record.name}">
+            <i class="fa-regular fa-id-card text-slate-500 text-[10px]"></i>
+            ${record.name}
+          </td>
+          <td class="p-3 text-center font-mono ${scoreBadgeColor}">
+            ${record.score} 分
+          </td>
+          <td class="p-3 text-right text-[10px] text-slate-500 font-mono">
+            ${dateStr}
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      document.getElementById('stat-total-players').innerHTML = `${list.length} <span class="text-[11px] text-slate-400">人</span>`;
+      document.getElementById('stat-avg-score').innerHTML = `${list.length ? (totalScoreSum / list.length).toFixed(1) : '0.0'} <span class="text-[11px] text-slate-400">分</span>`;
+      document.getElementById('stat-perfect-players').innerHTML = `${perfectCount} <span class="text-[11px] text-slate-400">人</span>`;
+    }
+
+    function filterAdminResults() {
+      const searchVal = document.getElementById('admin-search').value.toLowerCase().trim();
+      const filtered = allRecordsCache.filter(r => r.name.toLowerCase().includes(searchVal));
+      renderResultsList(filtered);
+    }
+
+    function exportResultsCSV() {
+      if (allRecordsCache.length === 0) return;
+
+      let csvContent = "\uFEFF"; // 加入 UTF-8 BOM 以防 Excel 開啟中文亂碼
+      csvContent += "姓名/學號,測驗得分,完成日期時間\n";
+
+      allRecordsCache.forEach(r => {
+        const d = new Date(r.timestamp);
+        const formattedDate = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${d.getMinutes()}:${d.getSeconds()}`;
+        csvContent += `"${r.name.replace(/"/g, '""')}",${r.score},"${formattedDate}"\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `海洋重拾湛藍_測驗報表_${new Date().toLocaleDateString('zh-TW')}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    document.getElementById('admin-password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        verifyAdminPassword();
+      }
+    });
+
+    window.onload = function() {
+      createBubbles();
+    };
+  </script>
+</body>
+</html>
